@@ -158,20 +158,7 @@ end
 local mini_ai_path = vim.fn.stdpath("data") .. "/lazy/mini.ai"
 if vim.uv.fs_stat(mini_ai_path) then
   vim.opt.runtimepath:prepend(mini_ai_path)
-  local ai = require("mini.ai")
-  ai.setup({
-    n_lines = 500,
-    custom_textobjects = {
-      f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-      u = ai.gen_spec.function_call(),
-      U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
-      e = {
-        { "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
-        "^().*()$",
-      },
-      ["="] = ai.gen_spec.treesitter({ a = "@assignment.outer", i = "@assignment.inner" }),
-    },
-  })
+  require("plugins.mini_ai").config()
 end
 
 -- === VS Code commands and editor MRU ===

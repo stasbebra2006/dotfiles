@@ -363,3 +363,32 @@ in an isolated Git repository covering addition (`line 9`), modification
 EOF deletion (`line 4`): both `Snacks.picker.git_diff()` items and exported
 quickfix `lnum` entries matched those exact lines, context previews remained
 intact, and `chezmoi` source matched live `plugins/snacks.lua`.
+
+## Subword textobject `ie`/`ae` skips all-uppercase segments
+
+On identifiers such as `w_hat_OLS` or `RMSE_val_lr`, `yie`/`yae` worked on
+lowercase segments (`w`, `hat`, `val`) but jumped forward to the next matching
+subword when invoked on an all-uppercase segment (`OLS`, `RMSE`). All four
+patterns from `mini.ai`'s default example required `[%l%d]+` (at least one
+lowercase letter or digit), so uppercase-only segments never matched and
+`mini.ai`'s `cover_or_next` search advanced past them.
+
+`plugins/mini_ai.lua` now defines `custom_textobjects.e` to cover uppercase
+subwords (`%f[%u]%u[%u%d]*%f[^%w]`) and uppercase acronyms before CamelCase
+(e.g., `XML` in `XMLHttpRequest`, `HTTP2` in `getHTTP2Response`) without
+splitting `Xtrain` or matching `P2` inside `HTTP2Response`. `config/vscode.lua`
+now calls `require("plugins.mini_ai").config()` instead of duplicating the
+`mini.ai` setup, keeping native and VS Code behavior aligned. Run
+`Neovim: Restart Extension` to load the change in an already open VS Code
+window.
+
+Verified on Arch Linux on 2026-11-28: after scoped `chezmoi apply` (final
+scoped `chezmoi diff` empty), 96 headless `yie`/`yae` checks covering
+`w_hat_OLS`, `RMSE_val_lr`, `X_train`, `Xtrain`, `myOLS`, `L2_norm`,
+`XMLHttpRequest`, `getHTTP2Response`, `X2Value`, `A1b_fooBar`, `foo_123_BAR`,
+`UPPER_SNAKE_CASE`, and quoted identifiers passed with zero failures on both
+native Neovim `0.13.0-dev-1558+g8d5ebdf986` and system Neovim `0.12.6` loading
+`config.vscode` with stubbed `vscode`/`vscode.internal`. Also reloaded
+`plugins.mini_ai` live in the running VS Code Neovim session without
+restarting the extension (`MiniAi.config.custom_textobjects.e[1]` updated from
+4 to 7 entries with buffer and cursor state unchanged).
