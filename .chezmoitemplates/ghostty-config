@@ -1,4 +1,8 @@
-theme = Monokai Remastered
+theme = Kitty Default
+font-size = 13
+{{- if eq .chezmoi.os "linux" }}
+font-family = monospace
+{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 
 # Forward Command+S/R as Ctrl+S/R for tmux prefix and resurrect restore
