@@ -119,6 +119,18 @@
 		"when": "editorTextFocus && neovim.init && notebookCellFocused && neovim.transientActive && editorLangId not in neovim.editorLangIdExclusions"
 	},
 	{
+		"key": "ctrl+u",
+		"command": "vscode-neovim.send",
+		"args": "<C-u>",
+		"when": "editorTextFocus && neovim.init && notebookCellFocused && neovim.mode != insert && neovim.ctrlKeysNormal.u && editorLangId not in neovim.editorLangIdExclusions"
+	},
+	{
+		"key": "ctrl+d",
+		"command": "vscode-neovim.send",
+		"args": "<C-d>",
+		"when": "editorTextFocus && neovim.init && notebookCellFocused && neovim.mode != insert && neovim.ctrlKeysNormal.d && editorLangId not in neovim.editorLangIdExclusions"
+	},
+	{
 		"key": "/",
 		"command": "notebook.find",
 		"when": "editorTextFocus && neovim.init && notebookCellFocused && neovim.mode != insert && editorLangId not in neovim.editorLangIdExclusions"

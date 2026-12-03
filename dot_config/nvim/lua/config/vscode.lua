@@ -1,5 +1,6 @@
 -- VS Code startup path: init.lua skips LazyVim, so this module owns the host integration.
 local vscode = require("vscode")
+require("config.vscode_viewport")
 local M = {}
 local unpack_fn = table.unpack or unpack
 local function pack(...)
@@ -436,6 +437,19 @@ vim.keymap.set("n", "<leader>wv", action("workbench.action.splitEditorRight"), {
 vim.keymap.set("n", "<leader>ws", action("workbench.action.splitEditorDown"), { desc = "Split Down" })
 
 -- --- Utilities and Flash ---
+local function wrapped_vertical_motion(key, direction)
+  return function()
+    if vim.v.count > 0 then
+      return key
+    end
+    vscode.action("cursorMove", { args = { { to = direction, by = "wrappedLine", value = 1 } } })
+    return ""
+  end
+end
+
+vim.keymap.set("n", "j", wrapped_vertical_motion("j", "down"), { expr = true, silent = true, desc = "Move Down (Wrapped)" })
+vim.keymap.set("n", "k", wrapped_vertical_motion("k", "up"), { expr = true, silent = true, desc = "Move Up (Wrapped)" })
+
 vim.keymap.set("n", "<leader>cp", action("copyFilePath"), { desc = "Copy Absolute Path" })
 vim.keymap.set("n", "<leader>cn", action("copyRelativeFilePath"), { desc = "Copy Relative Path" })
 vim.keymap.set("n", "<leader>uz", action("workbench.action.toggleZenMode"), { desc = "Zen Mode" })

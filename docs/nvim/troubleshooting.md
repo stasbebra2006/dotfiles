@@ -1,6 +1,8 @@
-# nvim: troubleshooting
+# Neovim and VS Code: troubleshooting
 
-[Setup and usage](README.md)
+**Platform / Scope:** Cross-platform (Linux & macOS shared Neovim and VS Code config; specific OS/versions are noted per entry).
+
+[Setup and usage](README.md) | [All troubleshooting topics](../troubleshooting/README.md)
 
 ## Check the active profile and version
 
@@ -154,6 +156,29 @@ loaded the VS Code configuration with host calls stubbed, then exercised
 correctly, and the search pattern and buffer text were preserved. Apply
 `~/.config/nvim/lua/config/vscode.lua` and run `Neovim: Restart Extension` to
 load the change in an existing VS Code session.
+
+## Notebook Ctrl-u stalls and Flash skips visible upper lines
+
+On Arch Linux with VS Code `1.145.2`, vscode-neovim `1.20.1`, and system
+Neovim `0.12.6`, repeated Ctrl-u could stop at line 6 instead of reaching line 1.
+The extension delegates that shortcut to VS Code's `editorScroll`, which
+stalled inside the notebook cell. Notebook-only Ctrl-u/Ctrl-d keybindings now
+send `<C-u>`/`<C-d>` directly to Neovim.
+
+Separately, the extension's `vscode.internal.scroll_viewport` skips restoring
+the view when VS Code supplies topline 0. Scrolling back to the start of a cell
+can leave Neovim's viewport farther down, so Flash omits text visible above it.
+`config.vscode_viewport` preserves the extension's resize logic and restores
+Neovim's one-based topline 1 for that notebook-only case. Flash retains its
+normal visible-area search behavior.
+
+Verified on 2026-11-08: the live host scrolling command stalled at line 6;
+native `<C-u>` reached line 1 with document text unchanged. An isolated check
+using the installed extension and Flash reproduced a stale viewport and first
+Flash match at line 32; the workaround restored both to line 1, preserving the
+cursor and text. Ordinary file buffers retained the original behavior.
+Applied the scoped config and keybindings and loaded the viewport module into
+the running extension without restarting it. The scoped chezmoi diff was empty.
 
 ## Normal-mode keys stop moving in a notebook cell
 
@@ -392,3 +417,11 @@ native Neovim `0.13.0-dev-1558+g8d5ebdf986` and system Neovim `0.12.6` loading
 `plugins.mini_ai` live in the running VS Code Neovim session without
 restarting the extension (`MiniAi.config.custom_textobjects.e[1]` updated from
 4 to 7 entries with buffer and cursor state unchanged).
+
+## `j` stops moving on wrapped lines in VS Code
+
+In VS Code notebook Markdown cells (such as a single long paragraph wrapped across several visual rows), pressing `j` stopped moving once the cursor reached the final physical line. Plain Vim `j`/`k` move by buffer lines (`\n`), not wrapped display rows, and `config/vscode.lua` did not remap them to wrapped-line movement.
+
+`config/vscode.lua` now maps Normal-mode `j` and `k` (`expr = true`) so an uncounted press (`v:count == 0`) queues `vscode.action("cursorMove", { args = { { to = "down" | "up", by = "wrappedLine", value = 1 } } })`, stepping across both wrapped continuations and real newlines, while counted motions (`5j`/`3k`) still return native `j`/`k` to match relative line numbers, leaving operator-pending (`dj`) and Visual (`Vj`) modes unchanged. Run `Neovim: Restart Extension` to activate it in an already open VS Code window.
+
+Verified on Arch Linux on 2026-11-29 with VS Code `1.145.2`, `vscode-neovim 1.20.1`, and system Neovim `0.12.6`: after scoped `chezmoi apply ~/.config/nvim/lua/config/vscode.lua` (scoped `chezmoi diff` empty), headless Neovim checks loading `config.vscode` with stubbed `vim.rpcnotify` confirmed plain `j`/`k` emit `cursorMove` (`by = "wrappedLine"`, `value = 1`), `3j`/`2k` move physically without `cursorMove`, and `dj`/`Vj` remain native with zero errors.

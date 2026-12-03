@@ -265,9 +265,12 @@
                 },
                 {
                     "key": "r",
-                    "name": "Run Cells Above",
-                    "type": "command",
-                    "command": "notebook.cell.executeCellsAbove"
+                    "name": "Run Cells Above and Current",
+                    "type": "commands",
+                    "commands": [
+                        "notebook.cell.executeCellsAbove",
+                        "notebook.cell.execute"
+                    ]
                 }
             ]
         },
