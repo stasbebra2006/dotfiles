@@ -1,6 +1,6 @@
 # Steam gaming on Arch Linux
 
-**Platform / Scope:** Arch Linux desktop (KDE Plasma Wayland, Steam, Mesa RADV, Sunshine, DualSense).
+**Platform / Scope:** Arch Linux desktop (KDE Plasma Wayland, Steam, Epic Games / EAC v2, Mesa RADV, Sunshine, DualSense).
 
 ## Setup on 2026-10-24
 
@@ -342,7 +342,47 @@ while disabling `DP-2` and `HDMI-A-1`.
 - Test disabling Intel XeSS (`intel_xess="0"`, native or `amd_fsr2`) and/or trimming background host RAM usage (`MEM` headroom) or `streaming_memory_mb`.
 - If reproducible, capture `PROTON_LOG=1 VKD3D_DEBUG=warn` and check whether Mesa/RADV or kernel `amdgpu` updates address `gfx_0.0.0` ring timeouts on RDNA 4 (`0x03:00.0`).
 
+## Fortnite Linux beta via CachyOS EAC v2 boot chain (2026-12-03)
+
+**Session checkpoint (`2026-12-03T20:49+01:00`):** Boot chain, Secure Boot CA, Epic Games Launcher, and Fortnite install are configured and verified pre-reboot; first live boot into `Boot0000` (`CachyOS EAC`) and in-game launch remain pending.
+
+- **Symptom / Requirement:** Epic Games' Fortnite Linux Beta (released `2026-12-02`, running via Proton + Easy Anti-Cheat Linux v2) rejects plain Arch Linux kernels and bootloaders signed with personal `sbctl` keys. EAC v2 enforces 8 checks: UEFI Secure Boot verified by an Epic-trusted distribution CA, TPM 2.0 + SHA-256 Measured Boot (`EV_EFI_VARIABLE_AUTHORITY` in PCR 7), `lockdown=integrity`, `module.sig_enforce=1`, IOMMU enabled (`iommu.passthrough=0` + `intel_iommu=on`), `sysctl.kernel.kexec_load_disabled=1`, and active `bpf` LSM.
+- **Solution (dual boot-path into the same Arch/KDE install; normal GRUB stays default):**
+  1. *Repository & packages:* Imported/locally signed CachyOS PGP key `F3B607488DB35A47`, installed `cachyos-keyring 20240331-1` and `cachyos-mirrorlist 27-1`, and appended `[cachyos]` **at the end** of `/etc/pacman.conf` (backup: `/etc/pacman.conf.bak-fortnite-eac`) so `[core]`/`[extra]`/`[multilib]` retain priority. Upgraded Arch (`linux 7.3.6.arch1-2`, `systemd 262.2-1`, `mesa` / `vulkan-radeon 1:26.3.1-3`) and installed `cachyos-eac-signing-key 1-2`, `linux-cachyos-eac 7.3.7-2`, `systemd-boot-cachyos-signed 262.2_1-1`, `sbsigntools 0.9.5-5`, `tpm2-tools 5.8-2`, `efibootmgr 18-4`, `libsecret`, `xdg-utils`, and AUR `epic-games-launcher-bin 0.127.0-1` (repackaged official Epic `.deb` `0.127.0+gc5cf008`). Extracted standalone `/usr/local/bin/eac-status` from `cachyos-settings 1:1.4.7-1` without installing `cachyos-settings` (avoiding `ananicy-cpp`, `systemd-oomd`, DNS, and udev overrides on plain Arch).
+  2. *GRUB hardening for strict Secure Boot:* Reinstalled GRUB (`2:2.16-1`) with `--modules="tpm" --disable-shim-lock` to both `/boot/EFI/GRUB/grubx64.efi` and `--removable` `/boot/EFI/BOOT/BOOTX64.EFI`, set `GRUB_TOP_LEVEL="/boot/vmlinuz-linux"` in `/etc/default/grub` (backup: `/etc/default/grub.bak-fortnite-eac`) so `grub-mkconfig` keeps stock Arch as entry `0`, and signed normal GRUB + `/boot/vmlinuz-linux` with `sbctl`. **Never** sign `/boot/vmlinuz-linux-cachyos-eac` or CachyOS's `systemd-boot` with `sbctl` (excluded from mkinitcpio signing by `/etc/initcpio/post/sbctl`).
+  3. *Secure Boot CA & isolated UEFI entry (`/boot` is the FAT32 ESP `/dev/nvme1n1p1`):* Appended `CachyOS EAC CA` to UEFI `db` once via `sbctl enroll-keys --append --partial db --custom --ignore-immutable`. Installed `/boot/EFI/cachyos-eac/systemd-bootx64.efi` (kept updated by `95-systemd-boot-cachyos-signed.hook`), wrote `/boot/loader/loader.conf` (`default cachyos-eac.conf`, `timeout 0`) and `/boot/loader/entries/cachyos-eac.conf`:
+     ```text
+     title   CachyOS (EAC)
+     linux   /vmlinuz-linux-cachyos-eac
+     initrd  /initramfs-linux-cachyos-eac.img
+     options root=UUID=82a28f56-94e9-4872-87ba-38ed45d6b533 rw zswap.enabled=0 rootfstype=ext4 loglevel=3 quiet lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf iommu.passthrough=0 intel_iommu=on module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1
+     ```
+     Registered UEFI `Boot0000* CachyOS EAC` via `efibootmgr --create-only` (`BootOrder` unchanged: `0001,0002,0003,0004,0005`), and regenerated `/boot/grub/grub.cfg` (which also exposes `CachyOS EAC (EFI BootNext)` via `31_efi_bootnext`).
+  4. *Launcher, game install, & switcher:* Installed Fortnite (`~65 GiB`) to `/mnt/games/EpicGames/Fortnite` and created `/usr/local/bin/fortnite-eac` + `~/.local/share/applications/fortnite-eac.desktop` (**Fortnite (EAC Boot)**), which sets `efibootmgr --bootnext 0000` and reboots when on normal Arch, or launches `com.epicgames.launcher://apps/fn:4fe75bbc5a674f4f9b356b5c90567da5:Fortnite?action=launch` when already booted into `*-cachyos-eac`.
+- **Verified pre-reboot (observed on running `7.2.14-arch1-1`):**
+  - `sbverify` confirmed exact single `CachyOS EAC CA` signature on `/boot/vmlinuz-linux-cachyos-eac` and `/boot/EFI/cachyos-eac/systemd-bootx64.efi`; `sbctl verify` confirmed `/boot/EFI/GRUB/grubx64.efi`, `/boot/EFI/BOOT/BOOTX64.EFI`, and `/boot/vmlinuz-linux` signed with user key.
+  - `/usr/local/bin/eac-status` passed all pre-reboot checks (`Secure Boot is enabled`, `Setup Mode is disabled`, `TPM 2.0 found`, `SHA-256 PCR bank is active`, `CachyOS EAC CA is enrolled`, both CachyOS files verified -> `The boot files are ready`).
+  - `tpm2_eventlog /sys/kernel/security/tpm0/binary_bios_measurements` confirmed `EV_EFI_VARIABLE_AUTHORITY` is already recorded in PCR 7 on this `MSI B760 GAMING PLUS WIFI` (`MS-7D98`, BIOS `H.C0`), despite `sbctl status` printing its static DMI `FQ0001` warning.
+- **Exact resume point (pending post-reboot verification):**
+  1. Run `fortnite-eac` (or **Fortnite (EAC Boot)** in KDE menu, or select `CachyOS EAC (EFI BootNext)` in GRUB — **never** select `Arch Linux, with Linux linux-cachyos-eac` under GRUB Advanced options, as GRUB's user signature fails Measured Boot).
+  2. Once logged into KDE on `7.3.7-2-cachyos-eac`, run `pkexec eac-status` and confirm `All checks passed` (`[WARN] IOMMU is bypassed by the AMD GPU` is expected kernel behavior on Radeon and accepted by Fortnite). *Only if* PCR 7 fails with `Boot was not verified by CachyOS EAC CA`: enter MSI BIOS `Settings -> Security -> Secure Boot`, keep `Secure Boot Mode = Custom` (**do not** switch to Standard or reset keys), and set `Image Execution Policy = Deny Execute` / `Secure Boot Preset = Maximum Security`.
+  3. Run `fortnite-eac` again (or click **Launch** in Epic Games Launcher; first launch downloads Epic's Proton runtime into `~/.local/share/com.epicgames.eglv2`) and verify matchmaking.
+  4. *Optional follow-up:* User asked about switching permanently vs dual-kernel. If making `CachyOS EAC` the default boot is later desired (while keeping stock `linux` installed as fallback), run `pkexec efibootmgr --bootorder 0000,0001,0002,0003,0004,0005`.
+- **Constraints & caveats in the EAC boot:**
+  - *DualSense / `vDS`:* `vds_hcd` DKMS (`vdsd.service`) cannot load under `module.sig_enforce=1`. Because `/etc/systemd/system/bluetooth.service.d/override.conf` runs `bluetoothd --noplugin=input` for `vDS`, DualSense over Bluetooth will not bind input in the EAC boot — connect DualSense over **wired USB** (`hid_playstation`, in-tree) when booted into `CachyOS EAC`. Normal Arch boot retains wireless `vDS`.
+  - *Updates:* `systemd-boot-cachyos-signed` depends on an exact `systemd=<ver>`. If Arch updates `systemd` before CachyOS rebuilds `systemd-boot-cachyos-signed`, wait a day or pass `--ignore systemd,systemd-libs,lib32-systemd` to `pacman -Syu`.
+  - *Beta limit:* Competitive Fortnite tournaments are not yet supported on Linux.
+- **Rollback:**
+  ```sh
+  pkexec efibootmgr -b 0000 -B
+  pkexec rm -rf /boot/EFI/cachyos-eac /boot/loader /usr/local/bin/fortnite-eac /usr/local/bin/eac-status
+  rm -f ~/.local/share/applications/fortnite-eac.desktop
+  pkexec pacman -Rns linux-cachyos-eac systemd-boot-cachyos-signed cachyos-eac-signing-key
+  # Optionally remove [cachyos] from /etc/pacman.conf and regenerate /boot/grub/grub.cfg
+  ```
+
 References: [Arch Steam setup](https://wiki.archlinux.org/title/Steam),
 [Arch AMDGPU setup](https://wiki.archlinux.org/title/AMDGPU),
+[CachyOS Easy Anti-Cheat (Linux v2) Wiki](https://wiki.cachyos.org/configuration/easy_anti_cheat/),
 [Valve Proton](https://github.com/ValveSoftware/Proton),
 [vDS GitHub Repository](https://github.com/hurryman2212/vds).

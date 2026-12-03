@@ -10,7 +10,7 @@ remedy.
 | --- | --- | --- |
 | [CPU power and fan spikes](cpu-power-and-fans.md) | Arch Linux desktop | `performance` profile + disabled BIOS C-states locking idle cores at 5.3 GHz (`balanced` fix) and Spotify XWayland GPU crash fallback (`--ozone-platform=wayland`). |
 | [Audio](linux-audio.md) | Arch Linux / PipeWire | HyperX popping investigation (unresolved), EasyEffects `FixBalance` systemd override, and Firefox muted Twitch stream fix. |
-| [Gaming](linux-gaming.md) | Arch Linux / KDE Wayland | Steam/Mesa setup, Valheim FPS drops with Night Light, Steam HTTP/2 stalls, Sunshine streaming & stuck virtual key, DualSense Bluetooth `vDS`, Deadlock FOV, and Death Stranding DX12 crash. |
+| [Gaming](linux-gaming.md) | Arch Linux / KDE Wayland | Steam/Mesa setup, Valheim FPS drops with Night Light, Steam HTTP/2 stalls, Sunshine streaming & stuck virtual key, DualSense Bluetooth `vDS`, Deadlock FOV, Death Stranding DX12 crash, and Fortnite EAC v2 boot setup. |
 | [USB wake and suspend](linux-sleep.md) | Arch Linux desktop | Blanket USB wake policy, saved udev rule, verification, and undo; successful suspend remains unconfirmed. |
 | [KDE panel](kde-panel.md) | KDE Plasma | Restoring a missing pinned Firefox launcher. |
 | [KDE window switcher](kde-window-switcher.md) | KDE Plasma Wayland | Recent-use order and minimized games appearing late in Alt+Tab (`~/.config/kwinrc`). |
