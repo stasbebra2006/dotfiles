@@ -21,6 +21,12 @@ docs/
 .config/Code/**
 {{ end }}
 
+# Desktop Tailscale SSH override belongs only on Linux; macOS manages its own ~/.ssh/config (including `ssh phone`).
+{{ if ne .chezmoi.os "linux" }}
+.ssh
+.ssh/**
+{{ end }}
+
 # macOS application support
 {{ if ne .chezmoi.os "darwin" }}
 Library
