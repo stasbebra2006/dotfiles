@@ -1,4 +1,6 @@
-# Termux bootstrap permission error
+# Android (Termux): Bootstrap permission error
+
+**Platform / Scope:** Android (OnePlus 8 Pro / OxygenOS 13.1, F-Droid `Termux` `0.118.3`).
 
 Observed on OnePlus 8 Pro (Oplus / OxygenOS/ColorOS, `aarch64 Android`, kernel `4.19.157-perf+`) with F-Droid `Termux` `0.118.3` on 2026-11-25.
 

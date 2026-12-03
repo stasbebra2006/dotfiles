@@ -1,21 +1,37 @@
 # Troubleshooting
 
-Use the dated verification and limitations in each note before repeating a fix.
-An unresolved investigation is not a verified remedy.
+Notes are grouped by platform. Use the dated verification and limitations in
+each note before repeating a fix; an unresolved investigation is not a verified
+remedy.
 
-| Topic | Notes |
-| --- | --- |
-| [Linux audio](linux-audio.md) | HyperX popping, completed experiments, rollback state, and proposed tests; unresolved. |
-| [Gaming on Arch Linux](linux-gaming.md) | Steam/Mesa setup, Valheim FPS drops with Night Light, Steam HTTP/2 stalls, Sunshine streaming, and DualSense Bluetooth `vDS` haptics. |
-| [USB wake and suspend](linux-sleep.md) | USB wake policy, saved udev rule, verification, and undo; successful suspend remains unconfirmed. |
-| [KDE panel](kde-panel.md) | Restoring a missing pinned Firefox launcher. |
-| [Zsh history](zsh.md) | Repairing NUL-byte corruption while preserving valid history. |
-| [tmux](tmux.md) | Resurrect startup warning, `next-3.9` popup options, switcher session previews, and centered status bar. |
-| [Neovim and VS Code](../nvim/troubleshooting.md) | Editor profiles, highlighting, language servers, notebook synchronization, and key behavior. |
-| [Termux](termux.md) | First-launch `termux-bootstrap-second-stage.sh` `error=13, Permission denied` on Oplus Android and `dpkg` config prompts. |
+## Linux (Arch / KDE Plasma)
+
+| Topic | Scope | Notes |
+| --- | --- | --- |
+| [CPU power and fan spikes](cpu-power-and-fans.md) | Arch Linux desktop | `performance` profile + disabled BIOS C-states locking idle cores at 5.3 GHz (`balanced` fix) and Spotify XWayland GPU crash fallback (`--ozone-platform=wayland`). |
+| [Audio](linux-audio.md) | Arch Linux / PipeWire | HyperX popping investigation (unresolved), EasyEffects `FixBalance` systemd override, and Firefox muted Twitch stream fix. |
+| [Gaming](linux-gaming.md) | Arch Linux / KDE Wayland | Steam/Mesa setup, Valheim FPS drops with Night Light, Steam HTTP/2 stalls, Sunshine streaming & stuck virtual key, DualSense Bluetooth `vDS`, Deadlock FOV, and Death Stranding DX12 crash. |
+| [USB wake and suspend](linux-sleep.md) | Arch Linux desktop | Blanket USB wake policy, saved udev rule, verification, and undo; successful suspend remains unconfirmed. |
+| [KDE panel](kde-panel.md) | KDE Plasma | Restoring a missing pinned Firefox launcher. |
+| [KDE window switcher](kde-window-switcher.md) | KDE Plasma Wayland | Recent-use order and minimized games appearing late in Alt+Tab (`~/.config/kwinrc`). |
+| [Tailscale SSH](tailscale-ssh.md) | Arch Linux host ↔ macOS | Enabling Tailscale SSH on the Linux desktop and Linux-only `~/.ssh/config` override for `stasbebra2006-server`. |
+
+## Cross-platform (Linux & macOS)
+
+| Topic | Scope | Notes |
+| --- | --- | --- |
+| [Neovim and VS Code](../nvim/troubleshooting.md) | Linux & macOS | Editor profiles, highlighting, language servers, notebook Ctrl-u/viewport sync, and wrapped-line `j`/`k` motion. |
+| [tmux](tmux.md) | Linux & macOS | Resurrect startup warning, `next-3.9` popup/floating-pane fixes, switcher previews, and centered status bar. |
+| [Zsh history](zsh.md) | Linux & macOS *(verified on Arch)* | Repairing NUL-byte corruption in `~/.zsh_history` while preserving valid entries. |
+
+## Android (OnePlus 8 Pro / Termux)
+
+| Topic | Scope | Notes |
+| --- | --- | --- |
+| [Termux bootstrap and upgrades](termux.md) | Android / OxygenOS 13.1 | First-launch `termux-bootstrap-second-stage.sh` `error=13, Permission denied` on Oplus Android and `dpkg` conffile prompts. Companion to [Android phone setup](../android-phone.md). |
 
 Detailed [research records](research/README.md) retain evidence and experimental
-history. Supporting files stay beside their topic; the USB wake rule is in
+history. Supporting files stay beside their topic; the Linux USB wake rule is in
 [`linux-sleep/`](linux-sleep/99-disable-usb-wakeup.rules) and is not installed by
 chezmoi.
 

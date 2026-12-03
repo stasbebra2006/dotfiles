@@ -1,4 +1,6 @@
-# USB wake and failed suspend
+# Linux (Arch): USB wake and failed suspend
+
+**Platform / Scope:** Arch Linux desktop (MSI B760 GAMING PLUS WIFI, kernel power / `udev`).
 
 ## Evidence on 2026-10-25
 

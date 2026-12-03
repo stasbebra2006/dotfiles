@@ -1,6 +1,6 @@
 # tmux startup, popup styling, and switcher preview
 
-Checked on macOS (`tmux next-3.9`, `HEAD-a73616d`) and verified against `tmux 3.8`.
+**Platform / Scope:** Cross-platform (Linux & macOS; checked on macOS `tmux next-3.9`, `HEAD-a73616d`, and verified against Linux `tmux 3.8`).
 
 ## Symptoms
 

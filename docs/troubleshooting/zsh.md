@@ -1,6 +1,6 @@
 # Zsh: corrupt history file
 
-Verified on Arch Linux with Zsh 5.9.2 on 2026-10-22.
+**Platform / Scope:** Cross-platform (Linux & macOS Oh My Zsh; verified on Arch Linux with Zsh 5.9.2 on 2026-10-22).
 
 Symptom: `zsh: corrupt history file ~/.zsh_history` appears repeatedly.
 The file contained a single block of 19 NUL bytes. The source of those bytes

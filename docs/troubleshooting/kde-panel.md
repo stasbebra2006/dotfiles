@@ -1,4 +1,6 @@
-# KDE panel
+# Linux (KDE Plasma): Panel launchers
+
+**Platform / Scope:** Arch Linux desktop (KDE Plasma; unmanaged live panel configuration).
 
 ## Pin Firefox (2026-10-26)
 

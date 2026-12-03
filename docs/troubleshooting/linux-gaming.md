@@ -1,5 +1,7 @@
 # Steam gaming on Arch Linux
 
+**Platform / Scope:** Arch Linux desktop (KDE Plasma Wayland, Steam, Mesa RADV, Sunshine, DualSense).
+
 ## Setup on 2026-10-24
 
 Machine: KDE Plasma Wayland, Intel Core i5-14600KF, AMD Radeon RX 9060 XT,
@@ -227,6 +229,16 @@ while disabling `DP-2` and `HDMI-A-1`.
     `max 12.08 ms`); Moonlight queue/render dropped `7.69/0.66 ms -> 0.02/0.09 ms`, M4 GPU
     `26% -> 14%`, Moonlight CPU `40% -> 28%`.
 
+### Stuck key on Sunshine virtual keyboard after disconnect (2026-11-19)
+
+- **Symptom:** A key behaved as continuously held on the host desktop (KDE Plasma Wayland, Linux `7.2.14-arch1-1`, `sunshine 2026.914.233613-1`), while all physical keyboards/mice reported no keys pressed.
+- **Cause:** Querying `EVIOCGKEY` across `/dev/input/event*` showed `KEY_TAB` (keycode `15`) stuck pressed on Sunshine's `/dev/uinput` virtual keyboard (`libvirtualhid Keyboard`, `/dev/input/event265`), left held after a Moonlight client disconnect (`CLIENT DISCONNECTED` in Sunshine's journal).
+- **Solution:** Restart Sunshine to drop and reset its virtual HID devices:
+  ```sh
+  systemctl --user restart app-dev.lizardbyte.app.Sunshine.service
+  ```
+- **Verification:** Confirmed `app-dev.lizardbyte.app.Sunshine.service` returned `active`, the stale `libvirtualhid Keyboard` device was cleared, and `EVIOCGKEY` across all `/dev/input/event*` devices reported no pressed keys.
+
 ## DualSense wireless features over Bluetooth via vDS (updated 2026-11-17)
 
 **Current state (2026-11-17):** **Active (`vds 0.4.0_rc1.dirty-4` installed, awaiting DualSense reconnect after `vdsd` restart)** (`vds_hcd` DKMS module built/signed for `7.2.14-arch1-1`):
@@ -301,6 +313,12 @@ while disabling `DP-2` and `HDMI-A-1`.
 **Verification:**
 - Verified Flatpak sandbox read access to `/mnt/games/SteamLibrary/steamapps/common/Deadlock/game`.
 - Confirmed `gameinfo.gi` retains mod manager search path markers (`citadel/addons`) and the restored `r_aspectratio 2.2` convar.
+
+**Update (2026-11-23):**
+- **Symptom:** In-game FOV reverted to default again after launching Deadlock on `2026-11-23`.
+- **Cause:** Steam's Deadlock update on `2026-11-19` (`buildid 26770241`, previously `26546669`) overwrote `game/citadel/gameinfo.gi` with a fresh vanilla copy, removing both the mod search paths and `"r_aspectratio" "2.2"`. On launch, Deadlock Mod Manager automatically re-patched `SearchPaths` (`citadel/addons`) but did not restore custom `ConVars`.
+- **Solution:** Re-added `"r_aspectratio" "2.2"` at the top of `ConVars` in `/mnt/games/SteamLibrary/steamapps/common/Deadlock/game/citadel/gameinfo.gi` (expect to re-apply after future Deadlock patches that replace `gameinfo.gi`).
+- **Verification:** Confirmed an exact 1-line diff (`+25` bytes), all `680` lines CRLF (`lf_only=0`), balanced braces (`56`/`56`), intact Deadlock Mod Manager `SearchPaths` (`citadel/addons`), and no overwrite by the running mod manager; live in-game check pending next game launch.
 
 ## DEATH STRANDING DIRECTOR'S CUT DX12 `DeviceRemoved` / Access Violation (2026-11-14)
 
