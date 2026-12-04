@@ -29,6 +29,8 @@ remedy.
 | Topic | Scope | Notes |
 | --- | --- | --- |
 | [Termux bootstrap and upgrades](termux.md) | Android / OxygenOS 13.1 | First-launch `termux-bootstrap-second-stage.sh` `error=13, Permission denied` on Oplus Android and `dpkg` conffile prompts. Companion to [Android phone setup](../android-phone.md). |
+| [Delayed notifications](android-notifications.md) | Android / OxygenOS 13.1 | Telegram ~16-minute reaction delay (`CachedClean` kills, `0channel_silent_*`, `JobInfoSchedulerService`) and Light Doze / `OplusHansManager` `NORMAL`/`REDUCED` FCM deferrals; diagnosis only, fix unapplied. |
+| [Hotspot internet delay](android-hotspot.md) | Android ↔ macOS / Tailscale | ~3-minute no-internet delay on hotspot join (`NET_TRANSITION_WAKELOCK`, `com.ses.entitlement.o2`, Qualcomm `OffloadHalHidlImpl` / `5Gband4` DFS, and macOS Tailscale MagicDNS `ServFail` negative-cache poisoning); diagnosis only, fix unapplied. |
 
 Detailed [research records](research/README.md) retain evidence and experimental
 history. Supporting files stay beside their topic; the Linux USB wake rule is in

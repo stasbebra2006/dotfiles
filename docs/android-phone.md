@@ -1,6 +1,6 @@
 # Android phone SSH, Termux & ADB setup
 
-Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25 and updated on 2026-11-26.
+Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25 and updated on 2026-12-03.
 
 ## Network and SSH connection
 
@@ -37,7 +37,7 @@ Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePl
 - **Level 2 (`Termux:API` OS & hardware commands):** Active and verified (`termux-notification` delivered on-screen; `termux-battery-status` returned live JSON telemetry).
 - **`sshd` auto-start:** Configured in Termux `~/.bashrc` so opening Termux starts `termux-wake-lock` and `sshd` automatically; `Termux:Boot` is not installed, so after a phone reboot tap Termux once to bring `sshd` back up.
 - **Level 3 (Wireless ADB / UI & app control):** Active and verified (`android-tools` paired locally, `guid=adb-54a5bca2-b4P6q3`).
-  - *Port discovery & reconnect:* Android randomizes the Wireless debugging connect port after a reboot or toggling Wireless debugging off/on; no re-pairing is needed. Termux `adb` (`37.0.0p1-android-tools`) reports `adb: mdns is not supported`, but when macOS and the phone share Wi-Fi you can discover the port automatically from macOS with `dns-sd -L adb-54a5bca2-b4P6q3 _adb-tls-connect._tcp local.` (resolves `Android.local.:<port>`) and then run `ssh phone "adb connect 100.81.30.113:<port>"`.
+  - *Port discovery & reconnect:* Android randomizes the Wireless debugging connect port after a reboot or toggling Wireless debugging off/on; no re-pairing is needed. Termux `adb` (`37.0.0p1-android-tools`) reports `adb: mdns is not supported`, but when macOS and the phone share Wi-Fi you can discover the port automatically from macOS with `dns-sd -t 2 -L adb-54a5bca2-b4P6q3 _adb-tls-connect._tcp local.` (exits after 2s and resolves `Android.local.:<port>`) and then run `ssh phone "adb connect 100.81.30.113:<port>"`.
   - *Security choice:* `adb tcpip 5555` is intentionally avoided so unauthenticated TCP ADB is not exposed on shared or university Wi-Fi.
 
 ## O2.CZ VoLTE and VoWiFi (Shizuku + Pixel IMS)
@@ -64,6 +64,9 @@ OnePlus firmware disables VoLTE/VoWiFi (`carrier_volte_available_bool=false`) fo
 - **`adb shell pm grant` fails with `SecurityException` (`GRANT_RUNTIME_PERMISSIONS`):** OxygenOS blocks shell UID 2000 from granting runtime permissions until **Disable permission monitoring** is turned on in Developer options. Verified `granted=true` afterward.
 - **`adb shell pm trim-caches 999G` hangs after freeing space:** Reclaimed ~3.8 GiB immediately (`3.5 GiB -> 7.3 GiB` free), then hung waiting on the binder completion callback. Check live `df -h /data` and cancel if it does not return promptly.
 - **Storage symlink & toybox `sort` quirks:** `/sdcard` and `~/storage/shared` are symlinks (`du`/`find` return `0`/empty without a trailing slash; use `/storage/emulated/0/`), and Android toybox `sort` rejects `-h` (use `du -k | sort -nr`).
+- **Open investigations (2026-12-03, fixes not yet applied):**
+  - [Delayed notifications (Telegram & Doze/FCM)](troubleshooting/android-notifications.md) — OxygenOS `CachedClean` kills, `0channel_silent_*`, Light Doze `NORMAL`/`REDUCED` push deferrals, and `OplusHansManager`.
+  - [Hotspot ~3-minute internet delay](troubleshooting/android-hotspot.md) — `NET_TRANSITION_WAKELOCK` + `com.ses.entitlement.o2`, Qualcomm `OffloadHalHidlImpl` / `5Gband4` DFS, and macOS Tailscale MagicDNS `ServFail` negative-cache poisoning.
 
 ## Next ideas
 
