@@ -1,6 +1,6 @@
 # Android phone SSH, Termux & ADB setup
 
-Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25 and updated on 2026-12-03.
+Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25 and updated on 2026-12-04.
 
 ## Network and SSH connection
 
@@ -64,9 +64,10 @@ OnePlus firmware disables VoLTE/VoWiFi (`carrier_volte_available_bool=false`) fo
 - **`adb shell pm grant` fails with `SecurityException` (`GRANT_RUNTIME_PERMISSIONS`):** OxygenOS blocks shell UID 2000 from granting runtime permissions until **Disable permission monitoring** is turned on in Developer options. Verified `granted=true` afterward.
 - **`adb shell pm trim-caches 999G` hangs after freeing space:** Reclaimed ~3.8 GiB immediately (`3.5 GiB -> 7.3 GiB` free), then hung waiting on the binder completion callback. Check live `df -h /data` and cancel if it does not return promptly.
 - **Storage symlink & toybox `sort` quirks:** `/sdcard` and `~/storage/shared` are symlinks (`du`/`find` return `0`/empty without a trailing slash; use `/storage/emulated/0/`), and Android toybox `sort` rejects `-h` (use `du -k | sort -nr`).
-- **Open investigations (2026-12-03, fixes not yet applied):**
+- **Open investigations (2026-12-03–2026-12-04, fixes not yet applied):**
   - [Delayed notifications (Telegram & Doze/FCM)](troubleshooting/android-notifications.md) — OxygenOS `CachedClean` kills, `0channel_silent_*`, Light Doze `NORMAL`/`REDUCED` push deferrals, and `OplusHansManager`.
   - [Hotspot ~3-minute internet delay](troubleshooting/android-hotspot.md) — `NET_TRANSITION_WAKELOCK` + `com.ses.entitlement.o2`, Qualcomm `OffloadHalHidlImpl` / `5Gband4` DFS, and macOS Tailscale MagicDNS `ServFail` negative-cache poisoning.
+  - [Blank Google Discover (`-1`) home screen pane](troubleshooting/android-discover.md) — `GoogleDiscoverWindow` `ViewRootImpl` stuck at `viewVisibility=8` (`NO_SURFACE`) after OxygenOS Athena `subreason=2032` overnight kills and Google App `TNG:Acetone` (`overlayVisible=false`) desync against `OplusLauncher`.
 
 ## Next ideas
 
