@@ -10,11 +10,13 @@ Learning checkpoints are in `progress.md`. Keep this file for environment setup,
 - Open OrbStack if needed, then run `orb -m ubuntu` in the user's usual Mac terminal. `exit` returns to the Mac shell.
 - Linux username `stasbebra2006`; Linux home `/home/stasbebra2006`. Run `cd` or `cd ~` after entering: OrbStack can preserve the Mac working directory.
 - Mac home `/Users/stasbebra2006` is shared into Linux. Shared files are real Mac files, not copies. This is a Linux learning environment, not a sandbox against access to Mac files.
-- Coursework file created and observed: `/home/stasbebra2006/stasbebra2006-info`, 55 bytes, 7 newline-terminated fields. A `~/uos` directory was suggested but not confirmed created.
+- OrbStack Linux files are directly accessible from macOS at `/Users/stasbebra2006/OrbStack/ubuntu/home/stasbebra2006/` (works inside the agent sandbox without needing `orb`).
+- Coursework workspace: `/home/stasbebra2006/uos` (with `~/uos/scripts/` for shell scripting exercises).
 
 ## Terminal access and teaching preferences
 - User explicitly requests checking their terminal before answering shell questions, to explain the exact command/output. Keep explanations short; avoid revealing exercise solutions when they ask for hints.
-- Mac tmux session `0`, pane `0:2.1` held the Ubuntu shell. On save pane still exists with current command `scli`; that label is not evidence that Linux is absent. Discover panes with `tmux list-panes -a` if necessary; read with `tmux capture-pane -p -t 0:2.1 -S -15`. Do not type into the user's pane without intent/authorization.
+- When starting a new coursework exercise, automatically set up **both** the example file in `~/uos` and the corresponding shell variables (`set -- ... && export ...`) in the active Ubuntu pane (`BI-UOS:3.1`) — do not ask the user to run the setup command themselves. Only send keys when the pane prompt is clean/idle; never overwrite mid-typed input.
+- Discover panes with `tmux list-panes -a` rather than assuming a saved pane identifier is current; read with `tmux capture-pane -p -t <pane> -S -15`. Avoid typing into panes outside explicit exercise setup or user authorization.
 - tmux runs on the Mac, with an OrbStack Linux shell inside its pane. No continuous monitoring implied.
 
 ## Shell editing
