@@ -2,11 +2,11 @@
 0=Key,1
 1=Key,8
 2=Key,5
-3=Key,Ctrl+Shift+G
-4=Key,Ctrl+Shift+G
-5=Key,Ctrl+Shift+E
-6=Key,Ctrl+Shift+H
-7=Key,Ctrl+Shift+P
+3=Key,Ctrl+Shift+F4
+4=Key,Ctrl+Shift+F4
+5=Key,Ctrl+Shift+F3
+6=Key,Ctrl+Shift+F2
+7=Key,Ctrl+Shift+F1
 
 [Libinput][10429][2][XP-Pen Eraser]
 MapToWorkspace=true

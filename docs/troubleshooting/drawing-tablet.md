@@ -1,6 +1,6 @@
 # Linux (KDE Plasma): XP-Pen Deco LW native setup (`hid_uclogic`)
 
-**Platform / Scope:** Arch Linux desktop (Linux `7.3.6-arch1-2`, KDE Plasma / KWin `6.8.3` Wayland, `libinput 1.32.0-2`, `libwacom 2.20.1-1`; Linux-only chezmoi-managed `~/.config/kcminputrc` and `~/.config/autostart/xppentablet.desktop`).
+**Platform / Scope:** Arch Linux desktop (Linux `7.3.6-arch1-2`, KDE Plasma / KWin `6.8.3` Wayland, `libinput 1.32.0-2`, `libwacom 2.20.1-1`, Xournal++ `1.3.8`; Linux-only chezmoi-managed `~/.config/kcminputrc`, `~/.config/autostart/xppentablet.desktop`, and `~/.config/xournalpp/plugins/TabletShortcuts/`).
 
 ## Proprietary `PenTablet` causing stuck or dead keys (2026-12-11)
 
@@ -13,13 +13,28 @@
 2. Mapped `Hanvon Ugee Deco LW Pen` to `DP-2` (`1920×1080`) and flipped it 180° in KWin (saved to `~/.config/kcminputrc`):
    - `OutputUuid=39b89ee7-e8db-420e-8393-32d514aa91a0` (`outputName="DP-2"`)
    - `LeftHanded=true` (for non-display pen tablets where `supportsRotation=false` and `supportsLeftHanded=true`, `LeftHanded=true` provides 180° rotation while `orientationDBus` is ignored).
-3. Migrated the 8 Express Key shortcuts from `/usr/lib/pentablet/conf/xppen/config.xml` (`Dec1013`) into `~/.config/kcminputrc` under `[ButtonRebinds][Tablet][Hanvon Ugee Deco LW Pad]` (`0`..`7`) via `kwriteconfig6 --file kcminputrc --notify ...` so KWin's `buttonsrebind` plugin handles them natively without `/dev/uinput` keyboard injection. Because the tablet is rotated 180° (`LeftHanded=true`), the physical order is reversed relative to XP-Pen's `K1`..`K8`: `0=Key,1`, `1=Key,8`, `2=Key,5`, `3=Key,Ctrl+Shift+G`, `4=Key,Ctrl+Shift+G`, `5=Key,Ctrl+Shift+E`, `6=Key,Ctrl+Shift+H`, `7=Key,Ctrl+Shift+P`.
+3. Migrated the 8 Express Key shortcuts from `/usr/lib/pentablet/conf/xppen/config.xml` (`Dec1013`) into `~/.config/kcminputrc` under `[ButtonRebinds][Tablet][Hanvon Ugee Deco LW Pad]` (`0`..`7`) via `kwriteconfig6 --file kcminputrc --notify ...` so KWin's `buttonsrebind` plugin handles them natively without `/dev/uinput` keyboard injection. Because the tablet is rotated 180° (`LeftHanded=true`), the physical order is reversed relative to XP-Pen's `K1`..`K8` (see layout-independent bindings below).
 4. Disabled `/etc/xdg/autostart/xppentablet.desktop` by adding `~/.config/autostart/xppentablet.desktop` with `Hidden=true` and running `systemctl --user daemon-reload`.
+
+## Express Key letter shortcuts failing on Russian (`ru`) layout (2026-12-11)
+
+**Symptom:** Switching keyboard layout from `us` to `ru` (`LayoutList=us,ru` in `~/.config/kxkbrc`) broke the `Ctrl+Shift+P/H/E/G` Express Keys, while `1`, `5`, `8` kept working. KWin logged `Could not convert QKeySequence("Ctrl+Shift+E") syms: QList(69) to keycode` (and similarly for `H`, `P`, `G`).
+
+**Cause:** KWin's `ButtonRebindsFilter` calls `Xkb::keycodeFromKeysym()`, which only searches the active layout (`XKB_STATE_LAYOUT_EFFECTIVE`). Latin keysyms do not exist in the Russian keymap, so KWin drops the button event instead of falling back to layout 0.
+
+**Solution:**
+1. Replaced the Latin-letter bindings in `~/.config/kcminputrc` under `[ButtonRebinds][Tablet][Hanvon Ugee Deco LW Pad]` with layout- and Caps-Lock-independent function keys (`F1`–`F4` exist identically on both `us` and `ru`, with no conflicts in `~/.config/kglobalshortcutsrc` or Xournal++):
+   - `0=Key,1`, `1=Key,8`, `2=Key,5`
+   - `3=Key,Ctrl+Shift+F4`, `4=Key,Ctrl+Shift+F4` (Select Region)
+   - `5=Key,Ctrl+Shift+F3` (Eraser)
+   - `6=Key,Ctrl+Shift+F2` (Highlighter)
+   - `7=Key,Ctrl+Shift+F1` (Pen)
+2. Added an auto-enabled Xournal++ Lua plugin (`~/.config/xournalpp/plugins/TabletShortcuts/{plugin.ini,main.lua}`) registering `<Control><Shift>F1`..`F4` to `app.changeActionState("select-tool", ...)` for `Tool_pen`, `Tool_highlighter`, `Tool_eraser`, and `Tool_selectRegion`.
 
 **Verification:**
 - `hid_uclogic` + `/usr/share/libwacom/xp-pen-deco-l.tablet` exposed `Hanvon Ugee Deco LW Pen` and `Hanvon Ugee Deco LW Pad` (8 buttons `BTN_0`–`BTN_7`); `libinput debug-events` confirmed live proximity, tip, X/Y, tilt, and pressure.
-- User confirmed pen movement and 180° orientation work everywhere after mapping `DP-2` and setting `LeftHanded=true`.
-- User confirmed initial `0`–`7` pad buttons were flipped relative to 180° orientation; reversed mappings were written with `kwriteconfig6 --notify` and reloaded live by KWin's `buttonsrebind` plugin with no warnings.
 - `systemctl --user list-unit-files | grep -iE 'xppen|pentablet'` returned empty after `daemon-reload` (previously `app-xppentablet@autostart.service`).
+- `luac -p ~/.config/xournalpp/plugins/TabletShortcuts/main.lua` passed and `kwriteconfig6 --notify` reloaded KWin's `buttonsrebind` plugin with no warnings.
+- User confirmed pen tracking, 180° orientation, reversed button order, and layout-independent Xournal++ Express Keys all work after restarting Xournal++.
 
 **Rollback:** Delete `~/.config/autostart/xppentablet.desktop`, run `systemctl --user daemon-reload`, and start `/usr/lib/pentablet/PenTablet.sh`.
