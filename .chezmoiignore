@@ -27,6 +27,15 @@ docs/
 .ssh/**
 {{ end }}
 
+# KDE Plasma input/tablet config, XP-Pen autostart override, and Xournal++ palette belong only on Linux.
+{{ if ne .chezmoi.os "linux" }}
+.config/kcminputrc
+.config/autostart
+.config/autostart/**
+.config/xournalpp
+.config/xournalpp/**
+{{ end }}
+
 # macOS application support
 {{ if ne .chezmoi.os "darwin" }}
 Library

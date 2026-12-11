@@ -1,0 +1,28 @@
+[ButtonRebinds][Tablet][Hanvon Ugee Deco LW Pad]
+0=Key,1
+1=Key,8
+2=Key,5
+3=Key,Ctrl+Shift+G
+4=Key,Ctrl+Shift+G
+5=Key,Ctrl+Shift+E
+6=Key,Ctrl+Shift+H
+7=Key,Ctrl+Shift+P
+
+[Libinput][10429][2][XP-Pen Eraser]
+MapToWorkspace=true
+
+[Libinput][10429][2][XP-Pen Pen]
+MapToWorkspace=true
+
+[Libinput][10429][2357][Hanvon Ugee Deco LW Pen]
+LeftHanded=true
+OutputUuid=39b89ee7-e8db-420e-8393-32d514aa91a0
+
+[Libinput][1133][50504][Logitech USB Receiver]
+Enabled=false
+
+[Libinput][1356][3302][Sony Interactive Entertainment DualSense Wireless Controller Touchpad]
+Enabled=false
+
+[Tablet]
+SyncWithMouse=false

@@ -14,6 +14,7 @@ remedy.
 | [USB wake and suspend](linux-sleep.md) | Arch Linux desktop | Blanket USB wake policy, saved udev rule, verification, and undo; successful suspend remains unconfirmed. |
 | [KDE panel](kde-panel.md) | KDE Plasma | Restoring a missing pinned Firefox launcher. |
 | [KDE window switcher](kde-window-switcher.md) | KDE Plasma Wayland | Recent-use order and minimized games appearing late in Alt+Tab (`~/.config/kwinrc`). |
+| [Drawing tablet (XP-Pen Deco LW)](drawing-tablet.md) | Arch Linux / KDE Wayland | Switching off proprietary `PenTablet` (stuck/dead keys via `uinput`) to native `hid_uclogic` + KWin `LeftHanded` + `ButtonRebinds`. |
 | [Tailscale SSH](tailscale-ssh.md) | Arch Linux host ↔ macOS | Enabling Tailscale SSH on the Linux desktop and Linux-only `~/.ssh/config` override for `stasbebra2006-server`. |
 
 ## Cross-platform (Linux & macOS)
