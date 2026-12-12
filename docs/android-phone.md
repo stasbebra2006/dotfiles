@@ -1,6 +1,6 @@
 # Android phone SSH, Termux & ADB setup
 
-Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25 and updated on 2026-12-04.
+Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePlus 8 Pro (`oneplus-8-pro`) on 2026-11-25, updated on 2026-12-04, and extended with Arch Linux (`stasbebra2006`) Wireless ADB + battery replacement notes on 2026-12-12.
 
 ## Network and SSH connection
 
@@ -36,8 +36,9 @@ Verified on macOS (`stanislavs-macbook-air`, `100.94.89.60`) connecting to OnePl
 - **Level 1 (Files & Linux via SSH):** Active and verified (`ssh phone`); shared storage is available under `~/storage/shared`.
 - **Level 2 (`Termux:API` OS & hardware commands):** Active and verified (`termux-notification` delivered on-screen; `termux-battery-status` returned live JSON telemetry).
 - **`sshd` auto-start:** Configured in Termux `~/.bashrc` so opening Termux starts `termux-wake-lock` and `sshd` automatically; `Termux:Boot` is not installed, so after a phone reboot tap Termux once to bring `sshd` back up.
-- **Level 3 (Wireless ADB / UI & app control):** Active and verified (`android-tools` paired locally, `guid=adb-54a5bca2-b4P6q3`).
-  - *Port discovery & reconnect:* Android randomizes the Wireless debugging connect port after a reboot or toggling Wireless debugging off/on; no re-pairing is needed. Termux `adb` (`37.0.0p1-android-tools`) reports `adb: mdns is not supported`, but when macOS and the phone share Wi-Fi you can discover the port automatically from macOS with `dns-sd -t 2 -L adb-54a5bca2-b4P6q3 _adb-tls-connect._tcp local.` (exits after 2s and resolves `Android.local.:<port>`) and then run `ssh phone "adb connect 100.81.30.113:<port>"`.
+- **Level 3 (Wireless ADB / UI & app control):** Active and verified.
+  - *Termux local ADB:* `android-tools` paired locally (`guid=adb-54a5bca2-b4P6q3`); from macOS on shared Wi-Fi, discover port with `dns-sd -t 2 -L adb-54a5bca2-b4P6q3 _adb-tls-connect._tcp local.` and run `ssh phone "adb connect 100.81.30.113:<port>"`.
+  - *Arch Linux (`stasbebra2006`) direct ADB (2026-12-12):* Official Google Android SDK Platform-Tools (`37.0.3-16887417`) installed to `~/.local/share/android/platform-tools` and symlinked into `~/.local/bin/{adb,fastboot}`. Paired directly with Wireless debugging (`guid=adb-54a5bca2-2bpI8c`); native mDNS auto-connects on shared Wi-Fi whenever Wireless debugging is toggled on (re-enabling is required after phone reboots).
   - *Security choice:* `adb tcpip 5555` is intentionally avoided so unauthenticated TCP ADB is not exposed on shared or university Wi-Fi.
 
 ## O2.CZ VoLTE and VoWiFi (Shizuku + Pixel IMS)
@@ -55,7 +56,7 @@ OnePlus firmware disables VoLTE/VoWiFi (`carrier_volte_available_bool=false`) fo
 
 - **Applied global settings:** `private_dns_mode=opportunistic` (`private_dns_specifier` cleared), `wifi_scan_always_enabled=0`, `ble_scan_always_enabled=0`, and `0.5` for `window_animation_scale`, `transition_animation_scale`, and `animator_duration_scale`.
 - **Storage & apps:** `34 GiB` free (`67%` used) and `76` third-party apps after cache trim, Telegram cache clear, and removing 98 unused apps.
-- **Battery health snapshot:** ~69% (`3,109 mAh` at `100% status=full` vs `4,510 mAh` design capacity).
+- **Battery health history:** Original 2020 cell measured ~67–69% (`3,109 mAh` on 2026-11-26; `3,028–3,050 mAh` on 2026-12-12 vs `4,510 mAh` design) and degraded sharply in winter cold. Replaced at Mobileko on 2026-12-12; cycle-1 telemetry shows `3,494 mAh` (`77.5%`) and a stuck `24.0–24.1 °C` battery thermistor (under multi-cycle observation — see [battery replacement diagnostics](troubleshooting/android-battery.md)).
 
 ## Troubleshooting and verified fixes
 
@@ -64,7 +65,8 @@ OnePlus firmware disables VoLTE/VoWiFi (`carrier_volte_available_bool=false`) fo
 - **`adb shell pm grant` fails with `SecurityException` (`GRANT_RUNTIME_PERMISSIONS`):** OxygenOS blocks shell UID 2000 from granting runtime permissions until **Disable permission monitoring** is turned on in Developer options. Verified `granted=true` afterward.
 - **`adb shell pm trim-caches 999G` hangs after freeing space:** Reclaimed ~3.8 GiB immediately (`3.5 GiB -> 7.3 GiB` free), then hung waiting on the binder completion callback. Check live `df -h /data` and cancel if it does not return promptly.
 - **Storage symlink & toybox `sort` quirks:** `/sdcard` and `~/storage/shared` are symlinks (`du`/`find` return `0`/empty without a trailing slash; use `/storage/emulated/0/`), and Android toybox `sort` rejects `-h` (use `du -k | sort -nr`).
-- **Open investigations (2026-12-03–2026-12-04, fixes not yet applied):**
+- **Open investigations (2026-12-03–2026-12-12):**
+  - [Battery replacement (Mobileko) — before/after diagnostics](troubleshooting/android-battery.md) — original cell baseline (`67–69%`, 9-day daily stats) vs Mobileko replacement (`3,494 mAh` / `77.5%`, stuck `24.0–24.1 °C` dummy thermistor, lower `~85 mΩ` impedance, +30–35% 5G step time); under multi-cycle observation before warranty claim decision.
   - [Delayed notifications (Telegram & Doze/FCM)](troubleshooting/android-notifications.md) — OxygenOS `CachedClean` kills, `0channel_silent_*`, Light Doze `NORMAL`/`REDUCED` push deferrals, and `OplusHansManager`.
   - [Hotspot ~3-minute internet delay](troubleshooting/android-hotspot.md) — `NET_TRANSITION_WAKELOCK` + `com.ses.entitlement.o2`, Qualcomm `OffloadHalHidlImpl` / `5Gband4` DFS, and macOS Tailscale MagicDNS `ServFail` negative-cache poisoning.
   - [Blank Google Discover (`-1`) home screen pane](troubleshooting/android-discover.md) — `GoogleDiscoverWindow` `ViewRootImpl` stuck at `viewVisibility=8` (`NO_SURFACE`) after OxygenOS Athena `subreason=2032` overnight kills and Google App `TNG:Acetone` (`overlayVisible=false`) desync against `OplusLauncher`.
