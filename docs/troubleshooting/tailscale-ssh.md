@@ -80,8 +80,10 @@ Host stasbebra2006-server
 ```
 
 The source is `private_dot_ssh/private_config` (scoped to Linux in
-`.chezmoiignore` so macOS retains its own unmanaged `~/.ssh/config`, including
-`Host phone`); applied only `~/.ssh/config`.
+`.chezmoiignore` so macOS retains its own unmanaged `~/.ssh/config`). On
+2026-12-20, synced the live Linux `Host phone` (`100.81.30.113:8022`, `u0_a360`,
+`~/.ssh/id_ed25519`) entry into `private_dot_ssh/private_config` as well.
+Applied only `~/.ssh/config`.
 `ssh -G stasbebra2006-server` confirmed the Tailscale destination, and a bounded
 `ssh -o BatchMode=yes stasbebra2006-server true` displayed the web authentication
 link. Browser approval and a completed login were not tested. Scoped chezmoi

@@ -10,12 +10,12 @@ remedy.
 | --- | --- | --- |
 | [CPU power and fan spikes](cpu-power-and-fans.md) | Arch Linux desktop | `performance` profile + disabled BIOS C-states locking idle cores at 5.3 GHz (`balanced` fix) and Spotify XWayland GPU crash fallback (`--ozone-platform=wayland`). |
 | [Audio](linux-audio.md) | Arch Linux / PipeWire | HyperX popping investigation (unresolved), EasyEffects `FixBalance` systemd override, and Firefox muted Twitch stream fix. |
-| [Gaming](linux-gaming.md) | Arch Linux / KDE Wayland | Steam/Mesa setup, Valheim FPS drops with Night Light, Steam HTTP/2 stalls, Sunshine streaming & stuck virtual key, DualSense Bluetooth `vDS`, Deadlock FOV, Death Stranding DX12 crash, and Fortnite EAC v2 boot setup. |
+| [Gaming](linux-gaming.md) | Arch Linux / KDE Wayland | Steam/Mesa setup, Valheim/Night Light, Steam HTTP/2 stalls, Sunshine/Moonlight streaming & stuck key, DualSense Bluetooth `vDS`, per-game KWin VRR rules, Deadlock FOV/165 FPS tuning, Death Stranding DX12 crash, Fortnite EAC v2 (`scx_bpfland` + LACT), RDR2 DualSense/graphics, Elden Ring `me3` modding, and It Takes Two dual PC/Mac streaming profiles. |
 | [USB wake and suspend](linux-sleep.md) | Arch Linux desktop | Blanket USB wake policy, saved udev rule, verification, and undo; successful suspend remains unconfirmed. |
 | [KDE panel](kde-panel.md) | KDE Plasma | Restoring a missing pinned Firefox launcher. |
 | [KDE window switcher](kde-window-switcher.md) | KDE Plasma Wayland | Recent-use order and minimized games appearing late in Alt+Tab (`~/.config/kwinrc`). |
 | [KDE Dolphin](kde-dolphin.md) | Arch Linux / KDE Plasma | Slow startup stalls caused by an offline `/mnt/anime` CIFS `x-systemd.automount` restored from Dolphin's saved session tabs. |
-| [Drawing tablet (XP-Pen Deco LW)](drawing-tablet.md) | Arch Linux / KDE Wayland | Switching off proprietary `PenTablet` (stuck/dead keys via `uinput`) to native `hid_uclogic` + KWin `LeftHanded` + `ButtonRebinds`. |
+| [Drawing tablet (XP-Pen Deco LW)](drawing-tablet.md) | Arch Linux / KDE Wayland | Native `hid_uclogic` + KWin `LeftHanded`/`ButtonRebinds`, layout-independent Xournal++ `F1`–`F4` Express Keys, and `tablet-focus` stylus hover-focus daemon/KWin script. |
 | [Tailscale SSH](tailscale-ssh.md) | Arch Linux host ↔ macOS | Enabling Tailscale SSH on the Linux desktop and Linux-only `~/.ssh/config` override for `stasbebra2006-server`. |
 
 ## Cross-platform (Linux & macOS)

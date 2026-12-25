@@ -38,3 +38,11 @@
 - User confirmed pen tracking, 180° orientation, reversed button order, and layout-independent Xournal++ Express Keys all work after restarting Xournal++.
 
 **Rollback:** Delete `~/.config/autostart/xppentablet.desktop`, run `systemctl --user daemon-reload`, and start `/usr/lib/pentablet/PenTablet.sh`.
+
+## Focus window under stylus (`tablet-focus`, 2026-12-12)
+
+- **Setup (unmanaged by chezmoi):** Added a lightweight stylus-focus stack so hovering/moving the Deco LW pen automatically focuses the window underneath on KWin Wayland:
+  - Python D-Bus/evdev daemon `~/.local/bin/tablet-focus-daemon` running via enabled user service `~/.config/systemd/user/tablet-focus.service` (`active`), reading pen `evdev` coordinates (`BTN_TOOL_PEN`, `ABS_X`/`ABS_Y`) and KWin `InputDevice` properties (`outputName`, `leftHanded`, `inputArea`, `outputArea`) and exposing `local.TabletFocus` (`/TabletFocus` `GetTarget`).
+  - KWin script `~/.local/share/kwin/scripts/tablet-focus/` (`Tablet Focus Follows Pen`, `tablet-focusEnabled=true` in `~/.config/kwinrc`), registering global shortcut `TabletFocusUnderPen` (triggered by the daemon via `org.kde.kglobalaccel`) to set `workspace.activeWindow` to the window under the pen (skipping popups, tooltips, and special windows).
+- **Verification (2026-12-20):** Confirmed `tablet-focus.service` `active`, `tablet-focusEnabled=true` in `~/.config/kwinrc`, and `TabletFocusUnderPen` registered in `~/.config/kglobalshortcutsrc`.
+- **Rollback:** `systemctl --user disable --now tablet-focus.service`, disable `tablet-focus` in KWin Scripts (`tablet-focusEnabled=false`), and remove `~/.local/bin/tablet-focus-daemon`, `~/.config/systemd/user/tablet-focus.service`, and `~/.local/share/kwin/scripts/tablet-focus/`.

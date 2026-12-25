@@ -1,2 +1,8 @@
 Host stasbebra2006-server
     HostName 100.83.249.55
+
+Host phone
+    HostName 100.81.30.113
+    Port 8022
+    User u0_a360
+    IdentityFile ~/.ssh/id_ed25519
