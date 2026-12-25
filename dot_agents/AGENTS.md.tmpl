@@ -20,6 +20,10 @@ Previous Oh My Pi chats are locally preserved. When they are relevant, search pr
 
 The user's Android phone (`oneplus-8-pro`, `IN2023`, OxygenOS 13.1) is accessible over Tailscale via Termux SSH (`u0_a360@100.81.30.113:8022`, MagicDNS `oneplus-8-pro.swallow-caiman.ts.net`; aliased as `ssh phone` in macOS `~/.ssh/config` with `~/.ssh/id_ed25519`), with Termux `~/.bashrc` auto-starting `sshd`, verified `Termux:API`, `Shizuku`/`Pixel IMS` (O2.CZ VoLTE + VoWiFi), and locally paired Wireless ADB (`android-tools` in Termux; on the same Wi-Fi, discover the randomized port from macOS with `dns-sd -L adb-54a5bca2-b4P6q3 _adb-tls-connect._tcp local.`). For details and troubleshooting notes, read `~/chezmoi/docs/android-phone.md` and `~/chezmoi/docs/troubleshooting/termux.md`.
 
+## Active Projects
+
+- **Elden Ring Playthrough Companion (`~/stasbebra2006/Projects/elden-ring/`)**: Ongoing spoiler-free playthrough assistant (lore/story synthesis, mechanics, NPC tracking, and gentle missable-lockout warnings). Before discussing Elden Ring progress, read `~/stasbebra2006/Projects/elden-ring/AGENTS.md` and the companion notes (`state.md`, `npcs.md`, `lore-and-story.md`, `journal.md`); on Arch Linux, sync live state read-only with `python3 ~/stasbebra2006/Projects/elden-ring/scripts/read_save.py` (never modify `ER0000.sl2`). Technical mod/streaming setup is in `~/chezmoi/docs/troubleshooting/linux-gaming.md`.
+
 {{- if eq .chezmoi.os "darwin" }}
 
 For the user's OrbStack/Linux coursework setup and terminal-based tutoring preferences, read `~/.agents/BI-UOS/orbstack-setup.md` and `~/.agents/BI-UOS/progress.md`. Keep environment notes in the setup file and append dated learning checkpoints to the progress file. Before answering their shell questions, inspect the current user terminal pane; explain the actual situation briefly without changing their input.
